@@ -1,0 +1,10 @@
+size: 65 MB, 3 tables, 0 not InnoDB
+tables without a primary key: 0
+versions: 8.4.13 -> 8.4.13
+initial load: 7480 ms while the app kept writing
+onprem-mysql -> cloud-mysql: checksums match on 3 tables (issuing.cardholders=828851600 issuing.cards=3695563223 issuing.authorisations=2655363818 ), switch took 654 ms
+cloud-mysql -> onprem-mysql: checksums match on 3 tables (issuing.cardholders=828851600 issuing.cards=3695563223 issuing.authorisations=2181471566 ), switch took 595 ms
+onprem-mysql -> cloud-mysql: checksums match on 3 tables (issuing.cardholders=828851600 issuing.cards=3695563223 issuing.authorisations=1969809971 ), switch took 572 ms
+acknowledged writes: 1334; on the target: 1334 rows, 1334 distinct; acknowledged but missing: 0; duplicates: 0
+write gaps seen by the app at each switch: onprem-mysql->cloud-mysql 0.61s; cloud-mysql->onprem-mysql 0.56s; onprem-mysql->cloud-mysql 0.55s; 
+end state: app on cloud-mysql; onprem-mysql is read-only and following it
