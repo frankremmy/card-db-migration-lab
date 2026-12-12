@@ -1,0 +1,14 @@
+## BEFORE
+-> Table scan on <temporary>  (actual time=113..113 rows=3 loops=1)
+    -> Aggregate using temporary table  (actual time=113..113 rows=3 loops=1)
+        -> Filter: ((issuing.authorisations.response_code = '00') and (issuing.authorisations.merchant_ref = 'M001234') and (issuing.authorisations.authorised_at >= TIMESTAMP'2026-06-01 00:00:00'))  (cost=50328 rows=1661) (actual time=63..113 rows=21 loops=1)
+            -> Table scan on authorisations  (cost=50328 rows=498385) (actual time=0.116..72.2 rows=500000 loops=1)
+
+EXPLAIN ANALYZE SELECT `currency` , COUNT ( * ) `n` , SUM ( `amount_minor` ) `to	1	113.6	500000	1
+online index build: 772 ms, writes allowed
+## AFTER
+-> Table scan on <temporary>  (actual time=0.151..0.152 rows=3 loops=1)
+    -> Aggregate using temporary table  (actual time=0.15..0.15 rows=3 loops=1)
+        -> Filter: (issuing.authorisations.response_code = '00')  (cost=14.2 rows=3.1) (actual time=0.109..0.116 rows=21 loops=1)
+            -> Index range scan on authorisations using ix_merchant_time over (merchant_ref = 'M001234' AND '2026-06-01 00:00:00.000' <= authorised_at), with index condition: ((issuing.authorisations.merchant_ref = 'M001234') and (issuing.authorisations.authorised_at >= TIMESTAMP'2026-06-01 00:00:00'))  (cost=14.2 rows=31) (actual time=0.0778..0.0826 rows=31 loops=1)
+
