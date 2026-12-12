@@ -1,0 +1,41 @@
+-
+  name: mysql-backup-and-restore-test
+  group: databases
+  description: Nightly backup from the replica, then prove it restores. Stops and fails if any step fails.
+  loglevel: INFO
+  multipleExecutions: false
+  scheduleEnabled: true
+  schedule: {time: {hour: '01', minute: '15', seconds: '0'}, month: '*', weekday: {day: '*'}, year: '*'}
+  timeout: 30m
+  retry: {retry: '1', delay: 2m}
+  options:
+  - &tok {name: runner_token, secure: true, valueExposed: true, storagePath: keys/ops/runner-token, required: true}
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+    - description: Backup
+      script: |
+        #!/bin/bash
+        curl -sS --fail-with-body -X POST -H "X-Runner-Token: $RD_OPTION_RUNNER_TOKEN" http://ops-runner:8080/run/mysql-backup
+    - description: Restore test
+      script: |
+        #!/bin/bash
+        curl -sS --fail-with-body -X POST -H "X-Runner-Token: $RD_OPTION_RUNNER_TOKEN" http://ops-runner:8080/run/mysql-restore-test
+- name: mysql-replication-check
+  group: databases
+  description: Every five minutes. Fails if either replication thread is down or lag passes 30 seconds.
+  loglevel: INFO
+  multipleExecutions: false
+  scheduleEnabled: true
+  schedule: {time: {hour: '*', minute: '0/5', seconds: '0'}, month: '*', weekday: {day: '*'}, year: '*'}
+  timeout: 2m
+  options:
+  - *tok
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+    - script: |
+        #!/bin/bash
+        curl -sS --fail-with-body -X POST -H "X-Runner-Token: $RD_OPTION_RUNNER_TOKEN" http://ops-runner:8080/run/mysql-replication-check

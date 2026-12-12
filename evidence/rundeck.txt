@@ -1,0 +1,8 @@
+rundeck 5.8.0-20241205
+imported: ['mysql-backup-and-restore-test', 'mysql-replication-check'] failed: []
+mysql-replication-check -> succeeded
+    OK: replication running, lag 0s
+mysql-backup-and-restore-test -> succeeded
+    OK: replication running, lag 0s
+    OK: issuing-20261212T073307Z.sql.gz 9.1M; 3 kept
+    OK: issuing-20261212T073307Z.sql.gz restored in 13 s; cards=50000 authorisations=502334 orphans=0
