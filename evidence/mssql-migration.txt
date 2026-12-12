@@ -1,0 +1,9 @@
+pre-check: compat 160, recovery FULL, encrypted 1, collation SQL_Latin1_General_CP1_CI_AS; target collation SQL_Latin1_General_CP1_CI_AS
+restore without the certificate: Cannot find server certificate (error 33111), as expected
+onprem-mssql -> cloud-mssql: rows, total and checksum match (301093 75309430.00 -63760917), switch took 2609 ms
+cloud-mssql -> onprem-mssql: rows, total and checksum match (301125 75309750.00 -63761315), switch took 2685 ms
+onprem-mssql -> cloud-mssql: rows, total and checksum match (301156 75310060.00 1677722776), switch took 2583 ms
+acknowledged writes: 182; on the target: 182; acknowledged but missing: 0
+write gaps seen by the app: onprem-mssql->cloud-mssql 2.7s; cloud-mssql->onprem-mssql 2.7s; onprem-mssql->cloud-mssql 2.7s; 
+orphaned users: 0; still encrypted: 3
+statistics refreshed, DBCC CHECKDB clean on the target
