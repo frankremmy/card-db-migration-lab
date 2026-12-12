@@ -1,0 +1,4 @@
+encryption state (3 = encrypted), algorithm: 3 AES 256
+app delete denied: The DELETE permission was denied on the object 'entries', database 'settlement', schema 'dbo'.
+before: Table 'entries'. Scan count 1, logical reads 2767, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0
+after:  Table 'entries'. Scan count 1, logical reads 3, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0
