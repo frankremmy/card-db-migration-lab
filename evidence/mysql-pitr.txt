@@ -1,0 +1,6 @@
+backup                : 1573 ms, 9.1M compressed
+before the accident   : 50000 cards, 39958 active, 501000 authorisations
+after the accident    : 50000 cards, 0 active, 501000 authorisations
+recovered copy        : 50000 cards, 39958 active, 501000 authorisations
+production, repaired  : 50000 cards, 39958 active, 501000 authorisations
+measured recovery time: 19047 ms, including starting the server; 0 rows lost, 1,000 of them written after the backup
