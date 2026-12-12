@@ -1,0 +1,6 @@
+card_events: 200000
+document containing a CVV rejected: Document failed validation
+before index: 200000 documents examined for 3 returned, 47 ms
+after index: 3 documents examined for 3 returned, 1 ms
+anonymous read denied: Unauthorized
+app delete denied: Unauthorized
