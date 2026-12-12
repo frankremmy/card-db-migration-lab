@@ -1,0 +1,12 @@
+corrupted backup: issuing-20261212T072819Z.sql.gz: FAILED FAILED: checksum mismatch on issuing-20261212T072819Z.sql.gz sha256sum: WARNING: 1 computed checksum did NOT match  [500]
+good backup again: OK: issuing-20261212T072819Z.sql.gz restored in 8 s; cards=50000 authorisations=502334 orphans=0  [200]
+alert before: inactive
+replica error: 1062 Worker 1 failed executing transaction 'c6687a09-f5fc-11f1-a0e6-0a92f39d58f3:440' at source log binlog.000001, end_log_pos 440699; Could not execute Write_rows event on table issuing.cardholders; Duplicate entry '20001' for key 'ca
+Rundeck job says: FAILED: io=Yes sql=No lag=NULL error=Coordinator stopped because there were error(s) in the worker(s). The most recent failure being: Worker 1 failed executing transaction 'c6687a09-f5fc-11f1-a0e6-0a92f39d58f3:440' at source log binlog.000001, end_log_pos 440699. See error log and/or performance_schema.replication_applier_status
+PMM alert: firing, 89 s after the break
+errant GTID on the replica: c656bd73-f5fc-11f1-883a-2a219fc207a5:926
+conflicting row, primary: 20001 REAL20001; replica: 20001 ROGUE
+checksums match again: 72050760 3695563223 526197785 
+still errant: '' (empty is good); read-only: 1
+Rundeck job says: OK: replication running, lag 0s  [200]
+PMM alert: inactive
