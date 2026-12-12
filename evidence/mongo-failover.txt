@@ -1,0 +1,7 @@
+primary was onprem-mongo1, elected onprem-mongo2
+onprem-mongo1:27017 PRIMARY
+onprem-mongo2:27017 SECONDARY
+onprem-mongo3:27017 SECONDARY
+acknowledged writes: 1142; acknowledged but missing: 0 (_id is the idempotency key, so duplicates are impossible)
+longest pause in acknowledged writes: 11.14 s
+rows on the target: 1142
