@@ -1,0 +1,8 @@
+initial sync: 4064 ms while the app kept writing; state and lag: SECONDARY 1 s
+primary: cloud-mongo
+rolled back, primary: onprem-mongo1
+primary: cloud-mongo
+acknowledged writes: 2409; acknowledged but missing: 0 (_id is the idempotency key, so duplicates are impossible)
+longest pause in acknowledged writes: 0.07 s
+rows on the target: 2409
+dbHash and count, target: 72c597190f2c8bace225913f91a77ed5 204551; on-prem: 72c597190f2c8bace225913f91a77ed5 204551
