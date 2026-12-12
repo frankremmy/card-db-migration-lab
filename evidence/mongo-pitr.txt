@@ -1,0 +1,4 @@
+before the accident: 202142 events, 34334 disputes
+after the accident : 167808 events, 0 disputes
+recovered copy     : 202142 events, 34334 disputes in 3846 ms, including 1,000 written after the backup
+primary, repaired  : 202142 events, 34334 disputes
