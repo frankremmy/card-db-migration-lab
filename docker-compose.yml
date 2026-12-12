@@ -1,0 +1,174 @@
+# Two "sites" on one machine:
+#   onprem-*  the estate being migrated
+#   cloud-*   the migration target. It stands in for RDS / Atlas; it is NOT a real cloud.
+# Ports bind to 127.0.0.1 only.
+name: card-db-lab
+
+x-mysql: &mysql
+  image: mysql:8.4
+  environment:
+    MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run scripts/00-init-env.sh}
+    MYSQL_ROOT_HOST: localhost   # no remote root
+  mem_limit: 900m
+  stop_grace_period: 60s
+  healthcheck:
+    test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+    interval: 5s
+    retries: 40
+
+x-mssql: &mssql
+  image: mcr.microsoft.com/mssql/server:2022-latest
+  platform: linux/amd64          # no arm64 image exists; runs emulated on Apple Silicon
+  environment:
+    ACCEPT_EULA: "Y"
+    MSSQL_PID: Developer         # licensed for development and test only
+    MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?run scripts/00-init-env.sh}
+    MSSQL_MEMORY_LIMIT_MB: "1400"
+    MSSQL_AGENT_ENABLED: "true"
+
+x-mongo: &mongo
+  image: mongo:8.0
+  entrypoint: ["bash", "-c"]
+  command:
+    - |
+      printf '%s' "$$MONGO_KEYFILE" > /tmp/keyfile && chmod 400 /tmp/keyfile && chown mongodb:mongodb /tmp/keyfile
+      exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /tmp/keyfile --bind_ip_all --wiredTigerCacheSizeGB 0.25
+  environment:
+    MONGO_KEYFILE: ${MONGO_KEYFILE:?run scripts/00-init-env.sh}
+  mem_limit: 600m
+  stop_grace_period: 45s
+
+services:
+  onprem-mysql:
+    <<: *mysql
+    container_name: onprem-mysql
+    hostname: onprem-mysql
+    ports: ["127.0.0.1:33061:3306"]
+    volumes: ["onprem-mysql:/var/lib/mysql", "./mysql/onprem.cnf:/etc/mysql/conf.d/lab.cnf:ro", "./backups:/backups"]
+    networks: [onprem, migration]
+  cloud-mysql:
+    <<: *mysql
+    container_name: cloud-mysql
+    hostname: cloud-mysql
+    ports: ["127.0.0.1:33062:3306"]
+    volumes: ["cloud-mysql:/var/lib/mysql", "./mysql/cloud.cnf:/etc/mysql/conf.d/lab.cnf:ro", "./backups:/backups"]
+    networks: [cloud, migration]
+
+  recovery-mysql:                # throwaway server, only for the point-in-time recovery drill
+    <<: *mysql
+    container_name: recovery-mysql
+    hostname: recovery-mysql
+    profiles: [recovery]
+    tmpfs: ["/var/lib/mysql"]
+    command: ["--server-id=9", "--gtid-mode=ON", "--enforce-gtid-consistency=ON"]
+    networks: [onprem]
+
+  onprem-mssql:
+    <<: *mssql
+    container_name: onprem-mssql
+    hostname: onprem-mssql
+    ports: ["127.0.0.1:14331:1433"]
+    volumes: ["onprem-mssql:/var/opt/mssql", "mssql-transfer:/transfer"]
+    networks: [onprem, migration]
+  cloud-mssql:
+    <<: *mssql
+    container_name: cloud-mssql
+    hostname: cloud-mssql
+    profiles: [mssql-cloud]      # started only for the SQL Server cutover, to save memory
+    ports: ["127.0.0.1:14332:1433"]
+    volumes: ["cloud-mssql:/var/opt/mssql", "mssql-transfer:/transfer"]
+    networks: [cloud, migration]
+
+  onprem-mongo1:
+    <<: *mongo
+    container_name: onprem-mongo1
+    hostname: onprem-mongo1
+    ports: ["127.0.0.1:27117:27017"]
+    volumes: ["onprem-mongo1:/data/db", "./backups:/backups"]
+    networks: [onprem, migration]
+  onprem-mongo2:
+    <<: *mongo
+    container_name: onprem-mongo2
+    hostname: onprem-mongo2
+    volumes: ["onprem-mongo2:/data/db"]
+    networks: [onprem, migration]
+  onprem-mongo3:
+    <<: *mongo
+    container_name: onprem-mongo3
+    hostname: onprem-mongo3
+    volumes: ["onprem-mongo3:/data/db"]
+    networks: [onprem, migration]
+  cloud-mongo:
+    <<: *mongo
+    container_name: cloud-mongo
+    hostname: cloud-mongo
+    ports: ["127.0.0.1:27118:27017"]
+    volumes: ["cloud-mongo:/data/db", "./backups:/backups"]
+    networks: [cloud, migration]
+
+  ops-runner:                    # runs three allow-listed jobs; holds the backup password so Rundeck doesn't
+    image: mysql:8.4
+    container_name: ops-runner
+    entrypoint: ["mysqlsh", "--no-defaults", "--py", "-f", "/ops/runner.py"]
+    environment:
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?run scripts/00-init-env.sh}
+      BACKUP_PW: ${MYSQL_BACKUP_PASSWORD}
+      LC_ALL: C.UTF-8
+    volumes: ["./ops:/ops:ro", "./backups:/backups"]
+    networks: [migration]
+    mem_limit: 1g
+  rundeck:
+    image: rundeck/rundeck:5.8.0
+    platform: linux/amd64
+    container_name: rundeck
+    environment:
+      RUNDECK_GRAILS_URL: http://localhost:4440
+      RUNDECK_SERVER_ADDRESS: 0.0.0.0
+      JVM_MAX_RAM_PERCENTAGE: "60"
+    ports: ["127.0.0.1:4440:4440"]
+    volumes: ["rundeck:/home/rundeck/server/data", "./rundeck/realm.properties:/home/rundeck/server/config/realm.properties:ro"]
+    networks: [migration]
+    mem_limit: 1500m
+
+  pmm-server:
+    image: percona/pmm-server:3
+    container_name: pmm-server
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${PMM_ADMIN_PASSWORD:?run scripts/00-init-env.sh}
+      PMM_ENABLE_TELEMETRY: "0"
+      PMM_ENABLE_UPDATES: "0"
+    ports: ["127.0.0.1:8443:8443"]
+    volumes: ["pmm:/srv"]
+    networks: [migration]
+  pmm-client:
+    image: percona/pmm-client:3
+    container_name: pmm-client
+    environment:
+      PMM_AGENT_SERVER_ADDRESS: pmm-server:8443
+      PMM_AGENT_SERVER_USERNAME: admin
+      PMM_AGENT_SERVER_PASSWORD: ${PMM_ADMIN_PASSWORD}
+      PMM_AGENT_SERVER_INSECURE_TLS: "1"      # self-signed lab certificate
+      PMM_AGENT_SETUP: "1"
+      PMM_AGENT_SETUP_FORCE: "1"
+      PMM_AGENT_CONFIG_FILE: config/pmm-agent.yaml
+      MYSQL_MON: ${MYSQL_MONITOR_PASSWORD}
+      MONGO_MON: ${MONGO_MONITOR_PASSWORD}
+    networks: [migration]
+
+networks:
+  onprem:
+  cloud:
+  migration:
+
+volumes:
+  rundeck:
+  pmm:
+  onprem-mysql:
+  cloud-mysql:
+  onprem-mssql:
+  cloud-mssql:
+  mssql-transfer:
+  onprem-mongo1:
+  onprem-mongo2:
+  onprem-mongo3:
+  cloud-mongo:
