@@ -1,0 +1,5 @@
+(rows, settled, total amount)
+before the accident : 301000 241000 75308500.00
+after the accident  : 301000 0 75308500.00
+recovered copy      : 301000 241000 75308500.00 in 2294 ms; DBCC CHECKDB: no corruption found
+production, repaired: 301000 241000 75308500.00
