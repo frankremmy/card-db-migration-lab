@@ -3,4 +3,3 @@ backups/
 *.log
 .DS_Store
 rundeck/realm.properties
-docs/INTERVIEW-NOTES.md
