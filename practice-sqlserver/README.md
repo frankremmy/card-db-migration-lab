@@ -6,8 +6,8 @@ The main lab runs from scripts. Here I run the SQL Server steps one at a time at
 |---|---|---|
 | 1 | Set up the database and limit what the app can do | Done, 1 January 2027 |
 | 2 | Make a slow search fast | Done, 1 January 2027 |
-| 3 | Undo a bad update by restoring to a point in time | Next |
-| 4 | Encrypt the database, then restore it without its certificate | |
+| 3 | Undo a bad update by restoring to a point in time | Done, 1 January 2027 |
+| 4 | Encrypt the database, then restore it without its certificate | Next |
 | 5 | Move to the new server, and back | |
 
 ## Stage 1: set up and permissions
@@ -19,6 +19,12 @@ The main lab runs from scripts. Here I run the SQL Server steps one at a time at
 ## Stage 2: make a slow search fast
 
 Finding one card's settled payments took 2,767 logical reads, because SQL Server had to read the whole table. After adding an index on `(card_token, status)` that also holds `amount`, the same search took 3. Both runs found the same 6 payments, worth 2,373.30. Output: [`evidence/2-index.txt`](evidence/2-index.txt).
+
+## Stage 3: undo a bad update
+
+I took a full backup, added 1,000 payments, then ran an `UPDATE` with no `WHERE`. All 301,000 entries became `rejected`.
+
+To recover, I backed up the log, restored the full backup to a separate copy, and replayed the log with `STOPAT` set to a time before the accident. Then I repaired the live table from the copy. 271,000 rows needed fixing, and the counts matched the ones from before, including the 1,000 payments that weren't in the full backup. Output: [`evidence/3-point-in-time.txt`](evidence/3-point-in-time.txt).
 
 ## Run it
 

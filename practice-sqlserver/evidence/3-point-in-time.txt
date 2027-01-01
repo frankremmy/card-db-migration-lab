@@ -1,0 +1,12 @@
+Last good time: 2027-01-01T09:05:00.617 (server time, UTC)
+
+Before the accident:            pending 30000 | rejected 30000 | settled 241000
+UPDATE settlement.dbo.entries SET status = 'rejected';   (301000 rows affected)
+After the accident:             rejected 301000
+
+BACKUP LOG successfully processed 21516 pages
+RESTORE DATABASE settlement_copy ... WITH NORECOVERY      6010 pages
+RESTORE LOG settlement_copy ... WITH STOPAT = '2027-01-01T09:05:00.617', RECOVERY   21516 pages
+
+Repair from the copy:           (271000 rows affected)
+After the repair:               pending 30000 | rejected 30000 | settled 241000
