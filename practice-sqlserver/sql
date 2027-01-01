@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Open a SQL prompt.  ./sql old   ./sql new   ./sql old app   ./sql old < file.sql
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"; set -a; . "$here/../.env"; set +a
+server="sql-${1:?say old or new}"; user=sa; export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"
+if [ "${2:-}" = app ]; then user=app; export SQLCMDPASSWORD="$MSSQL_APP_PASSWORD"; fi
+export APP_PW="$MSSQL_APP_PASSWORD" CERT_PW="$MSSQL_CERT_PASSWORD"
+tty=-i; [ -t 0 ] && tty=-it
+exec docker exec $tty -e SQLCMDPASSWORD -e APP_PW -e CERT_PW "$server" /opt/mssql-tools18/bin/sqlcmd -C -I -U "$user" -W -s "|"

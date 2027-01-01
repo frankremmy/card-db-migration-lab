@@ -1,0 +1,15 @@
+Administrator:
+name|type_desc
+app|SQL_LOGIN
+
+App account:
+1> SELECT TOP (3) entry_id, amount, status FROM dbo.entries;
+entry_id|amount|status
+1|1.31|settled
+2|1.62|settled
+3|1.93|settled
+(3 rows affected)
+
+1> DELETE TOP (1) FROM dbo.entries;
+Msg 229, Level 14, State 5
+The DELETE permission was denied on the object 'entries', database 'settlement', schema 'dbo'.

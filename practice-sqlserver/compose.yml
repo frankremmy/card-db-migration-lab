@@ -1,0 +1,24 @@
+# Two SQL Servers for hands-on practice: the old one and the one we move to.
+# Separate from the main lab. No ports are opened.
+name: sql-practice
+x-sql: &sql
+  image: mcr.microsoft.com/mssql/server:2022-latest
+  platform: linux/amd64
+  environment:
+    ACCEPT_EULA: "Y"
+    MSSQL_PID: Developer
+    MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?missing ../.env}
+    MSSQL_MEMORY_LIMIT_MB: "1400"
+  post_start:
+    - command: ["chown", "mssql", "/transfer"]
+      user: root
+services:
+  old:
+    <<: *sql
+    container_name: sql-old
+    volumes: ["old:/var/opt/mssql", "transfer:/transfer"]
+  new:
+    <<: *sql
+    container_name: sql-new
+    volumes: ["new:/var/opt/mssql", "transfer:/transfer"]
+volumes: { old: {}, new: {}, transfer: {} }
