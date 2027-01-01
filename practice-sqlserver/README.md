@@ -8,7 +8,7 @@ The main lab runs from scripts. Here I run the SQL Server steps one at a time at
 | 2 | Make a slow search fast | Done, 1 January 2027 |
 | 3 | Undo a bad update by restoring to a point in time | Done, 1 January 2027 |
 | 4 | Encrypt the database, then restore it without its certificate | Done, 1 January 2027 |
-| 5 | Move to the new server, and back | Next |
+| 5 | Move to the new server, and back | Done, 1 January 2027 |
 
 ## Stage 1: set up and permissions
 
@@ -31,6 +31,19 @@ To recover, I backed up the log, restored the full backup to a separate copy, an
 I encrypted the database with TDE (AES-256) and tried to restore its backup on the new server. It failed with error 33111, because that server didn't have the certificate. After I imported the certificate and its private key, the same backup restored. Output: [`evidence/4-encryption.txt`](evidence/4-encryption.txt).
 
 Here the certificate backup sits in the same folder as the database backup, which is fine for practice only. In production it belongs somewhere separate with its own access control, so that one stolen folder isn't enough to read the data.
+
+## Stage 5: move to the new server, and back
+
+The new server already had the full backup from stage 4, so only the changes since then were left to move:
+
+1. Added one last payment on the old server, then locked the app out.
+2. Backed up the rest of the log with `NORECOVERY`, which also closes the old database to writes.
+3. Restored that log on the new server and opened the database.
+4. Recreated the `app` login with the same SID as before, so it still matched the user inside the database.
+
+The row count, total and checksum matched on both servers, and the app could read the last payment on the new one.
+
+To go back, I did the same in reverse: a log backup on the new server, restored on the old one. The numbers matched again. I added no payments on the new server before going back, so this run doesn't show new data making the return trip. Output: [`evidence/5-move-and-rollback.txt`](evidence/5-move-and-rollback.txt).
 
 ## Run it
 

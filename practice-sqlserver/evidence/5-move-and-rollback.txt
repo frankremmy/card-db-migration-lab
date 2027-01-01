@@ -1,0 +1,27 @@
+The same query ran at each point: row count, total amount and checksum of settlement.dbo.entries.
+
+Old server, before the move (app locked out):
+n|total|chk
+301001|75308599.00|394284181
+
+Old server, tail-log backup WITH NORECOVERY:
+BACKUP LOG successfully processed 18947 pages in 0.174 seconds
+
+New server, tail-log restored WITH RECOVERY:
+RESTORE LOG successfully processed 18947 pages in 0.129 seconds
+n|total|chk
+301001|75308599.00|394284181
+
+New server, the app reading the payment added after the full backup:
+entry_id|amount|status
+301001|99.00|pending
+
+Rollback: log backup on the new server, restored on the old one:
+BACKUP LOG successfully processed 8 pages in 0.015 seconds
+RESTORE LOG successfully processed 8 pages in 0.009 seconds
+n|total|chk
+301001|75308599.00|394284181
+
+Afterwards:
+old|settlement|ONLINE|MULTI_USER
+new|settlement|RESTORING|MULTI_USER
