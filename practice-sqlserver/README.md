@@ -5,8 +5,8 @@ The main lab runs from scripts. Here I run the SQL Server steps one at a time at
 | # | Stage | Status |
 |---|---|---|
 | 1 | Set up the database and limit what the app can do | Done, 1 January 2027 |
-| 2 | Make a slow search fast | Next |
-| 3 | Undo a bad update by restoring to a point in time | |
+| 2 | Make a slow search fast | Done, 1 January 2027 |
+| 3 | Undo a bad update by restoring to a point in time | Next |
 | 4 | Encrypt the database, then restore it without its certificate | |
 | 5 | Move to the new server, and back | |
 
@@ -15,6 +15,10 @@ The main lab runs from scripts. Here I run the SQL Server steps one at a time at
 - 300,000 settlement entries in 600 batches, in the `FULL` recovery model, which point-in-time recovery needs.
 - The `app` account has `SELECT` and `INSERT` on the entries table. It could read, and its `DELETE` was refused with error 229. Output: [`evidence/1-permissions.txt`](evidence/1-permissions.txt).
 - **What went wrong:** the first app login failed. The server's error log showed error 18456, state 5: the login didn't exist yet. Creating it fixed the problem.
+
+## Stage 2: make a slow search fast
+
+Finding one card's settled payments took 2,767 logical reads, because SQL Server had to read the whole table. After adding an index on `(card_token, status)` that also holds `amount`, the same search took 3. Both runs found the same 6 payments, worth 2,373.30. Output: [`evidence/2-index.txt`](evidence/2-index.txt).
 
 ## Run it
 

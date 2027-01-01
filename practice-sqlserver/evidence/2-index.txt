@@ -1,0 +1,14 @@
+SELECT COUNT(*) AS n, SUM(amount) AS total FROM dbo.entries
+WHERE card_token = 'tok0000000012345' AND status = 'settled';
+
+Before the index:
+n|total
+6|2373.30
+Table 'entries'. Scan count 1, logical reads 2767, physical reads 0
+
+CREATE INDEX ix_entries_token ON dbo.entries (card_token, status) INCLUDE (amount) WITH (ONLINE = ON);
+
+After the index:
+n|total
+6|2373.30
+Table 'entries'. Scan count 1, logical reads 3, physical reads 0
