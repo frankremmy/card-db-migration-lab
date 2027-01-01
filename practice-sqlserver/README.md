@@ -7,8 +7,8 @@ The main lab runs from scripts. Here I run the SQL Server steps one at a time at
 | 1 | Set up the database and limit what the app can do | Done, 1 January 2027 |
 | 2 | Make a slow search fast | Done, 1 January 2027 |
 | 3 | Undo a bad update by restoring to a point in time | Done, 1 January 2027 |
-| 4 | Encrypt the database, then restore it without its certificate | Next |
-| 5 | Move to the new server, and back | |
+| 4 | Encrypt the database, then restore it without its certificate | Done, 1 January 2027 |
+| 5 | Move to the new server, and back | Next |
 
 ## Stage 1: set up and permissions
 
@@ -25,6 +25,12 @@ Finding one card's settled payments took 2,767 logical reads, because SQL Server
 I took a full backup, added 1,000 payments, then ran an `UPDATE` with no `WHERE`. All 301,000 entries became `rejected`.
 
 To recover, I backed up the log, restored the full backup to a separate copy, and replayed the log with `STOPAT` set to a time before the accident. Then I repaired the live table from the copy. 271,000 rows needed fixing, and the counts matched the ones from before, including the 1,000 payments that weren't in the full backup. Output: [`evidence/3-point-in-time.txt`](evidence/3-point-in-time.txt).
+
+## Stage 4: encryption and the missing certificate
+
+I encrypted the database with TDE (AES-256) and tried to restore its backup on the new server. It failed with error 33111, because that server didn't have the certificate. After I imported the certificate and its private key, the same backup restored. Output: [`evidence/4-encryption.txt`](evidence/4-encryption.txt).
+
+Here the certificate backup sits in the same folder as the database backup, which is fine for practice only. In production it belongs somewhere separate with its own access control, so that one stolen folder isn't enough to read the data.
 
 ## Run it
 

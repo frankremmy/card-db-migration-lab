@@ -1,0 +1,17 @@
+Old server, after turning encryption on (3 = encrypted):
+db|encryption_state
+tempdb|3
+settlement|3
+
+New server, restore without the certificate:
+Msg 33111, Level 16, State 3
+Cannot find server certificate with thumbprint '0x05F8B72123070F83C9C27FDF8C873ADB55AC35A7'.
+Msg 3013, Level 16, State 1
+RESTORE DATABASE is terminating abnormally.
+
+New server, after importing the certificate:
+name|thumbprint
+tde_cert|0x05F8B72123070F83C9C27FDF8C873ADB55AC35A7
+RESTORE DATABASE successfully processed 11498 pages
+name|state_desc
+settlement|RESTORING
